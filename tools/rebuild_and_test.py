@@ -45,6 +45,6 @@ L=["# 회귀 테스트 보고서 (자동 생성 — tools/rebuild_and_test.py)",
 for r in rows:
     pr=" · ".join(f"{k} {v}" for k,v in r["props"].items())
     L.append(f"| {r['file']} | {r['name']} | {'✅' if r['status']=='PASS' else ('⏭' if r['status']=='SKIP' else '❌ '+r['msg'])} | {r['time']:.1f} | {pr} |")
-L+=["","담당: test_validation5 · test_torque = 함태훈(df1e64d 사본) / test_ik · test_scenario = 박종진"]
+L+=["","담당: test_validation5 = 함태훈(df1e64d 사본) · test_torque = 함태훈(f16c4f8 cdr-b1 사본) / test_ik · test_scenario · test_twin(week11 트윈 · 지연 한계) = 박종진"]
 os.makedirs(os.path.dirname(a.report),exist_ok=True); open(a.report,"w",encoding="utf-8").write("\n".join(L)+"\n"); print("\n".join(L))
 sys.exit(t.returncode)

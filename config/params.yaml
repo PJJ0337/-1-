@@ -1,9 +1,14 @@
-# 사본 — 원본 함태훈 df1e64d config/params.yaml (수정 없음; 값을 바꿀 땐 함태훈과 같이 바꾼다)
+# 사본 — 원본 함태훈 f16c4f8(cdr-b1) config/params.yaml (수정 없음; 값을 바꿀 땐 함태훈과 같이 바꾼다)
 # B1 단일 원본 설정 (week10, 함태훈 설계) — 가정값 · case · 플래그를 여기 한 곳에서 바꾼다
 #   흐름: config/params.yaml → tools/rebuild_and_test.py → (박종진 build_v1.py, B1_A2_CASE) MJCF 재생성 → pytest tests/ → 결과 요약
 #   생성된 MJCF 는 손으로 고치지 않는다. 값을 바꾸면 source(출처)와 date 를 같이 고친다
 schema: b1-params-1.0
-updated: 2026-11-25
+updated: 2026-12-03
+freeze:                        # (week12) CDR 동결 — 이후 CDR 숫자는 이 설정 + cdr-b1 태그로만 낸다
+  tag: cdr-b1
+  date: 2026-12-03
+  model_source: "박종진 PJJ0337/-1- 6aead8b b1/models/v1 (build_v1.py, B1_A2_CASE=a2_doc) · b1.xml md5 b4a314ad5c · 75.097 kg"
+  decisions: "팀장 · A팀 결정(어깨 case · 짐 / 도달 제한 · 손목) 미수령 → 기본값으로 동결: a2_doc · 4dof · 3 kg · 제한 꺼짐. 결정이 나오면 해당 한 줄 + tools/rebuild_and_test.py"
 
 model:
   shoulder_case: a2_doc        # a2_doc(어깨 TQ, 팔꿈치 RI85) | cad_ri85(전 관절 RI85) — 팀장 확정 전 a2_doc (6주차 · 11/19 회신)
@@ -57,6 +62,13 @@ control:                       # 기획서
   joint_hz: 1000
   wbc_hz: 500
   plan_hz: 50
+  arm_mode: position           # (week11) position = 암시 PD(빌드 그대로, 9주차까지 결과) | torque = motor + 외부 PD + 중력 FF (sim/w11/w11_common.py, 트윈 API torque 모드)
+                               #   같은 통일 게인이면 torque(q̇_des = 0) = position 재현(직선 추종 관절 오차 0.745° = 0.745°) → 기본은 position 유지, 실기 · B2 연계는 torque
+  sensor:                      # (week11) 「가짜 실측」 · 트윈 측정 모델 — 박종진 지연 · 양자화 모델 대기 중 임시값 (sysid/sysid_common.py SENSOR 와 같은 값)
+    delay_s: 0.002
+    enc_bits: 14               # 출력축 2π/2^14 = 0.022°
+    tau_sigma_Nm: 0.5          # 토크(= K_t · 전류) 측정 잡음 σ
+    source: "임시 가정 — 박종진 11주차 지연 실험(1 kHz · 500 · 100 Hz × 0 · 2 · 5 · 10 ms) 결과로 교체"
 
 regression:                    # 바뀌면 안 되는 숫자 (week10 기준, a2_doc 빌드 · mujoco 3.15.0)
   mass_total_kg: {value: 75.097, ref: 75.094, tol_pct: 5.0}     # 검증 ① (기준 = 공용 가정값 + CAD 질량, BOM 대기)
@@ -65,3 +77,6 @@ regression:                    # 바뀌면 안 되는 숫자 (week10 기준, a2_
   mirror_mm_max: 1.0                                            # 검증 ⑤
   need3kg_Nm: {shoulder_pitch: 48.69, shoulder_roll: 46.71, tol: 0.05}   # 8주차 파지 중 필요 토크 (팀장 승인 48.7)
   mmax_kg: {TQ: 11.04, RI85: 4.88, tol: 0.02}                     # 어깨 pitch 기준
+  # (week12 CDR 고정) 최악 자세 국소 최적화(sim/w12/w12_freeze.py) — 위 need3kg · mmax_kg 는 8주차 · 10주차 방법(표본 3,000) 회귀용으로 남김
+  need3kg_frozen_Nm: {shoulder_pitch: 48.85, shoulder_roll: 47.65, tol: 0.05}
+  mmax_frozen_kg: {TQ: 10.985, RI85: 4.854, tol: 0.02}           # 어깨 pitch 기준, 짐마다 최악 자세 재최적화
