@@ -75,7 +75,7 @@ python tools/rebuild_and_test.py      # ~70 s → docs/regression_report.md (36/
 ## 5. 함태훈 연계
 
 - 함태훈 `72dd660` 토크 모드 → 트윈 `torque` 모드(같은 식, `to_torque_xml` 사본 · 출처 표기)
-- **함태훈에게 전달**: ① 지연 한계 표(1 kHz · 500 Hz 15 ms · 100 Hz 10 ms, 팔꿈치 τ* 16.5 ms) → CDR 자료 5 「박종진 실험 대기」 칸 ② `control.sensor` 임시값(2 ms · 14 bit · 0.5 N·m)은 권장 범위 안 — 값은 그대로 두고 source 줄만 「delay_w11 권장 상한 5 ms」로 바꾸자고 제안(params.yaml 은 함태훈 원본이라 내가 고치지 않음) ③ sysid 가짜 실측을 `twin.SensorModel` 로 바꿔 끼울 수 있음(같은 정의)
+- **함태훈에게 전달**: ① 지연 한계 표(1 kHz · 500 Hz 15 ms · 100 Hz 10 ms, 팔꿈치 τ* 16.5 ms) → CDR 자료 5 「박종진 실험 대기」 칸 ② `control.sensor` 임시값(2 ms · 14 bit · 0.5 N·m)은 권장 범위 안 — 값은 그대로 두고 source 줄만 「delay_w11 권장 상한 5 ms」로 바꾸자고 제안(params.yaml 은 함태훈 원본이라 내가 고치지 않음) ③ ~~sysid 가짜 실측을 `twin.SensorModel` 로 바꿔 끼울 수 있음(같은 정의)~~ → **정정(12/3, 함태훈 지적)**: SensorModel 은 q · dq · τ 를 같이 지연해 식별용 상대 지연이 없음 → 13주차 채널별 지연 옵션 후 연결
 - 사본 갱신: `config/params.yaml` · `tests/test_torque.py` ← 함태훈 `f16c4f8`(cdr-b1, 수정 없음)
 
 ## 6. 구술 대비
